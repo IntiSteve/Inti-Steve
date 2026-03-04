@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steve Morgan – Inti Horizons IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Raleway', sans-serif;
+  }
+  .phone-frame {
+    width: 390px;
+    min-height: 844px;
+    background: linear-gradient(160deg, #0d0d2b 0%, #1a1a6e 40%, #2d2db8 70%, #1a1a6e 100%);
+    border-radius: 54px;
+    border: 2px solid #2a2a5a;
+    box-shadow: 0 0 80px rgba(90,90,255,0.3), inset 0 0 40px rgba(0,0,0,0.4);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .notch {
+    width: 126px;
+    height: 34px;
+    background: #0a0a0a;
+    border-radius: 0 0 20px 20px;
+    margin-bottom: 10px;
+    z-index: 10;
+  }
+  #stars-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .glow {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(180,150,30,0.15) 0%, transparent 70%);
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .card-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 32px 40px;
+    position: relative;
+    z-index: 2;
+  }
+  .sun-container {
+    margin: 8px 0 18px;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(212,175,55,0.6)); }
+    50% { filter: drop-shadow(0 0 22px rgba(212,175,55,0.95)); }
+  }
+  .brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: #D4AF37;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .brand-name span { color: #f0d060; }
+  .tagline {
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: rgba(212,175,55,0.7);
+    font-style: italic;
+    margin-bottom: 28px;
+  }
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+    margin-bottom: 22px;
+  }
+  .person-name {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .person-title {
+    font-family: 'Raleway', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: #D4AF37;
+    text-transform: uppercase;
+    margin-bottom: 34px;
+  }
+  .buttons {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .btn {
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Raleway', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .btn-primary  { background: linear-gradient(135deg, #D4AF37, #b8960c); color: #0d0d2b; }
+  .btn-primary:hover  { background: linear-gradient(135deg, #f0d060, #D4AF37); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(212,175,55,0.4); }
+  .btn-secondary { background: rgba(255,255,255,0.06); color: #D4AF37; border: 1px solid rgba(212,175,55,0.3); }
+  .btn-secondary:hover { background: rgba(212,175,55,0.12); border-color: rgba(212,175,55,0.6); transform: translateY(-1px); }
+  .btn-ai { background: rgba(90,90,255,0.2); color: #a0a8ff; border: 1px solid rgba(120,120,255,0.4); }
+  .btn-ai:hover { background: rgba(90,90,255,0.3); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(90,90,255,0.3); }
+  .btn-save { background: rgba(255,255,255,0.04); color: rgba(212,175,55,0.75); border: 1px dashed rgba(212,175,55,0.3); }
+  .btn-save:hover { background: rgba(212,175,55,0.09); border-color: rgba(212,175,55,0.55); transform: translateY(-1px); }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .footer-line {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(212,175,55,0.55);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="notch"></div>
+  <canvas id="stars-canvas"></canvas>
+  <div class="glow"></div>
+  <div class="card-content">
+
+    <div class="sun-container">
+      <svg id="sun" width="140" height="140" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f5e070"/>
+            <stop offset="100%" stop-color="#9a7010"/>
+          </linearGradient>
+          <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#1e1e7a"/>
+            <stop offset="100%" stop-color="#080820"/>
+          </radialGradient>
+        </defs>
+        <g id="rays"></g>
+        <g id="dots"></g>
+        <circle cx="140" cy="140" r="48" fill="url(#cg)"/>
+        <circle cx="140" cy="140" r="48" stroke="#D4AF37" stroke-width="1.3" fill="none" opacity="0.85"/>
+        <circle cx="140" cy="140" r="39" stroke="#D4AF37" stroke-width="0.5" fill="none" opacity="0.3"/>
+      </svg>
+    </div>
+
+    <div class="brand-name">INTI HORIZONS <span>IA</span></div>
+    <div class="tagline">Transforma tu mundo con Inteligencia Artificial</div>
+    <div class="divider"></div>
+    <div class="person-name">Steve Morgan</div>
+    <div class="person-title">Director</div>
+
+    <div class="buttons">
+      <a href="https://wa.me/593939261464" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a href="mailto:steve.m@intihorizons.ec" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        steve.m@intihorizons.ec
+      </a>
+      <a href="https://intihorizons.ec/en" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        intihorizons.ec
+      </a>
+      <a href="#" onclick="saveContact();return false;" class="btn btn-save">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v14a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        Guardar contacto
+      </a>
+      <a href="https://wa.me/593979802247?text=Hola+Inti" class="btn btn-ai">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Habla con Inti IA →
+      </a>
+    </div>
+
+    <div class="footer-line">Cuenca · Ecuador</div>
+  </div>
+</div>
+
+<script>
+  // ── Sun rays ──────────────────────────────────────────────
+  const cx = 140, cy = 140, innerR = 50, outerR = 128, numRays = 20, waveAmp = 14;
+  const raysG = document.getElementById('rays');
+  const dotsG = document.getElementById('dots');
+  const lengthVar = [1,0.88,1.05,0.92,1,0.85,1.08,0.93,1,0.87,1.05,0.9,1,0.88,1.06,0.92,1,0.85,1.04,0.91];
+
+  for (let i = 0; i < numRays; i++) {
+    const a = (i / numRays) * Math.PI * 2 - Math.PI / 2;
+    const len = outerR * lengthVar[i];
+    const x0 = cx + Math.cos(a) * innerR, y0 = cy + Math.sin(a) * innerR;
+    const x3 = cx + Math.cos(a) * len,    y3 = cy + Math.sin(a) * len;
+    const px = -Math.sin(a), py = Math.cos(a);
+    const x1 = cx + Math.cos(a)*(innerR+(len-innerR)*0.35) + px*waveAmp;
+    const y1 = cy + Math.sin(a)*(innerR+(len-innerR)*0.35) + py*waveAmp;
+    const x2 = cx + Math.cos(a)*(innerR+(len-innerR)*0.68) - px*waveAmp;
+    const y2 = cy + Math.sin(a)*(innerR+(len-innerR)*0.68) - py*waveAmp;
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M${x0.toFixed(1)} ${y0.toFixed(1)} C${x1.toFixed(1)} ${y1.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)} ${x3.toFixed(1)} ${y3.toFixed(1)}`);
+    p.setAttribute('stroke','url(#rg)');
+    p.setAttribute('stroke-width', i%3===0 ? '2.1' : '1.7');
+    p.setAttribute('stroke-linecap','round');
+    p.setAttribute('fill','none');
+    raysG.appendChild(p);
+  }
+
+  const dotDist = [0.82,0.76,0.88,0.72,0.85,0.78,0.9,0.74,0.83,0.77,0.87,0.71,0.84,0.79,0.89,0.73,0.82,0.76,0.86,0.75];
+  const dotSize = [2.8,2.2,2.6,2.0,2.8,2.2,2.5,2.1,2.7,2.3,2.6,2.0,2.8,2.2,2.6,2.1,2.7,2.3,2.5,2.2];
+
+  for (let i = 0; i < numRays; i++) {
+    const a = (i / numRays) * Math.PI * 2 - Math.PI / 2;
+    const d = outerR * dotDist[i] * lengthVar[i];
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',(cx+Math.cos(a)*d).toFixed(1));
+    c.setAttribute('cy',(cy+Math.sin(a)*d).toFixed(1));
+    c.setAttribute('r', dotSize[i]);
+    c.setAttribute('fill','#D4AF37');
+    c.setAttribute('opacity', i%4===2 ? '0.6' : '0.9');
+    dotsG.appendChild(c);
+  }
+
+  // ── Shooting stars ────────────────────────────────────────
+  const canvas = document.getElementById('stars-canvas');
+  const frame  = canvas.parentElement;
+  canvas.width  = frame.offsetWidth;
+  canvas.height = frame.offsetHeight;
+  const ctx = canvas.getContext('2d');
+  let pool = [];
+
+  function newStar() {
+    const angle = (Math.random() * 35 + 15) * Math.PI / 180;
+    const speed = Math.random() * 3 + 2.5;
+    const steps = Math.random() * 40 + 30;
+    return {
+      x: Math.random() * canvas.width * 0.75 + 10,
+      y: Math.random() * canvas.height * 0.4 + 20,
+      dx: Math.cos(angle) * speed,
+      dy: Math.sin(angle) * speed,
+      steps, opacity: 0, phase: 'in',
+      maxOp: Math.random() * 0.6 + 0.35,
+      width: Math.random() * 1.4 + 0.6
+    };
+  }
+
+  function spawnStar() {
+    pool.push(newStar());
+    setTimeout(spawnStar, Math.random() * 3000 + 1500);
+  }
+  setTimeout(spawnStar, 800);
+  setTimeout(spawnStar, 3200);
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pool = pool.filter(s => !(s.phase === 'out' && s.opacity <= 0));
+    for (const s of pool) {
+      if (s.phase === 'in') {
+        s.opacity = Math.min(s.opacity + 0.06, s.maxOp);
+        if (s.opacity >= s.maxOp) s.phase = 'out';
+      } else {
+        s.opacity = Math.max(s.opacity - 0.022, 0);
+      }
+      s.x += s.dx; s.y += s.dy;
+      const tx = s.x - s.dx * s.steps;
+      const ty = s.y - s.dy * s.steps;
+      const g = ctx.createLinearGradient(s.x, s.y, tx, ty);
+      g.addColorStop(0,   `rgba(255,230,100,${s.opacity})`);
+      g.addColorStop(0.3, `rgba(212,175,55,${s.opacity*0.6})`);
+      g.addColorStop(1,   'rgba(212,175,55,0)');
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(tx, ty);
+      ctx.strokeStyle = g;
+      ctx.lineWidth   = s.width;
+      ctx.lineCap     = 'round';
+      ctx.stroke();
+    }
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  // ── Save contact (vCard) ──────────────────────────────────
+  function saveContact() {
+    const vcard = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      'FN:Steve Morgan',
+      'N:Morgan;Steve;;;',
+      'ORG:Inti Horizons IA',
+      'TITLE:Director',
+      'TEL;TYPE=CELL,PREF:+593939261464',
+      'EMAIL:steve.m@intihorizons.ec',
+      'URL:https://intihorizons.ec',
+      'END:VCARD'
+    ].join('\r\n');
+    const blob = new Blob([vcard], {type:'text/vcard'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'Steve-Morgan-IntiHorizons.vcf';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
